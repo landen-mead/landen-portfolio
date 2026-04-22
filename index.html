@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Landen Mead – Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --text: #1a1a18;
+      --muted: #6b6b5e;
+      --accent: #1d3d6e;
+      --accent2: #c84b31;
+      --tag-bg: #e8e4d8;
+      --border: #dedad0;
+      --card: #ffffff;
+      --shadow: 0 2px 20px rgba(0,0,0,0.07);
+      --radius: 14px;
+      --progress-bg: #e8e4d8;
+    }
+    [data-theme="dark"] {
+      --bg: #111210;
+      --surface: #1c1c1a;
+      --text: #f0ede6;
+      --muted: #9a9a8a;
+      --accent: #5b8fd4;
+      --accent2: #e0694e;
+      --tag-bg: #2a2a26;
+      --border: #2e2e2a;
+      --card: #1c1c1a;
+      --shadow: 0 2px 20px rgba(0,0,0,0.3);
+      --progress-bg: #2a2a26;
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.35s, color 0.35s;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 58px;
+      backdrop-filter: blur(12px);
+      transition: background 0.35s, border-color 0.35s;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .theme-btn {
+      background: var(--tag-bg);
+      border: none;
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .theme-btn:hover { background: var(--border); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(29,61,110,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    [data-theme="dark"] .hero::before {
+      background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(91,143,212,0.12) 0%, transparent 70%);
+    }
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.1s forwards;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.25s forwards;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.4s forwards;
+    }
+    .hero-ctas {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.55s forwards;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 16px rgba(29,61,110,0.25);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 24px rgba(29,61,110,0.35); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--tag-bg); }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+    }
+    .scroll-hint span { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 2rem; max-width: 900px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    @media (max-width: 620px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-avatar {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      max-width: 200px;
+    }
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    .about-contact {
+      margin-top: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 0.8rem;
+    }
+    .contact-chip {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      transition: background 0.2s, color 0.2s;
+    }
+    .contact-chip:hover { background: var(--border); color: var(--text); }
+
+    /* ── SKILLS ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 520px) { .skills-grid { grid-template-columns: 1fr; } }
+    .skill-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.3rem; }
+    .skill-header { display: flex; justify-content: space-between; margin-bottom: 0.7rem; }
+    .skill-name { font-weight: 500; font-size: 0.95rem; }
+    .skill-pct { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+    .skill-bar-bg {
+      height: 6px;
+      background: var(--progress-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ── EXPERIENCE / TIMELINE ── */
+    .timeline { position: relative; padding-left: 1.5rem; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 8px; bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+      padding-left: 1.8rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .timeline-item:hover { transform: translateX(4px); }
+    .timeline-dot {
+      position: absolute; left: -1.5rem; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .timeline-item:hover .timeline-dot { background: var(--accent2); transform: scale(1.3); }
+    .timeline-role { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+    .timeline-org { color: var(--accent); font-weight: 500; font-size: 0.9rem; margin: 2px 0 4px; }
+    .timeline-date { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.6rem; }
+    .timeline-desc { font-size: 0.92rem; color: var(--muted); line-height: 1.6; }
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── PROJECTS ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      cursor: default;
+    }
+    .project-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+    .project-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .project-title { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; }
+    .project-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: var(--tag-bg);
+      color: var(--muted);
+      padding: 3px 10px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── EDUCATION ── */
+    .edu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 520px) { .edu-card { grid-template-columns: 1fr; } }
+    .edu-badge {
+      width: 56px; height: 56px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .edu-degree { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 3px; }
+    .edu-school { color: var(--accent); font-weight: 500; margin-bottom: 4px; }
+    .edu-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; }
+    .edu-project-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    .edu-bullets { list-style: none; padding: 0; }
+    .edu-bullets li {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 4px 0 4px 1.1rem;
+      position: relative;
+      line-height: 1.5;
+    }
+    .edu-bullets li::before {
+      content: '→';
+      position: absolute; left: 0;
+      color: var(--accent2);
+      font-size: 0.75rem;
+    }
+
+    /* ── CONTACT ── */
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; max-width: 560px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.8rem; font-weight: 500; color: var(--muted); letter-spacing: 0.05em; }
+    input, textarea {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29,61,110,0.1);
+    }
+    textarea { resize: vertical; min-height: 110px; }
+    .field-error { font-size: 0.75rem; color: var(--accent2); display: none; }
+    .field-error.visible { display: block; }
+    .form-success {
+      background: #e8f4e8;
+      border: 1px solid #b4d9b4;
+      color: #2a6b2a;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    [data-theme="dark"] .form-success { background: #1a2e1a; border-color: #2a5a2a; color: #7dd87d; }
+    .form-success.visible { display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-note { margin-top: 0.4rem; font-size: 0.75rem; opacity: 0.6; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50%      { opacity: 1;   transform: scaleY(1.1); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 2rem;
+    }
+
+    /* ── DOWNLOAD BTN ── */
+    #download-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LM</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+    <button class="theme-btn" id="theme-toggle">
+      <span id="theme-icon">🌙</span> Dark
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <p class="hero-eyebrow">IST · Cybersecurity & Data Analytics · Penn State</p>
+  <h1>Landen<br><span>Mead</span></h1>
+  <p class="hero-sub">Aspiring cybersecurity professional with a passion for threat analysis, secure systems, and data-driven problem solving.</p>
+  <div class="hero-ctas">
+    <button class="btn btn-primary" id="download-btn">⬇ Download PDF Resume</button>
+    <a href="#about" class="btn btn-outline">Learn More</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <p class="section-label">About</p>
+  <h2 class="section-title">Who I Am</h2>
+  <div class="about-grid">
+    <div class="about-avatar">LM</div>
+    <div class="about-text">
+      <p>I'm a junior at Penn State University pursuing a B.S. in Information Sciences and Technology with a focus in Cybersecurity and Data Analytics. My academic work has centered on understanding how threat actors exploit modern infrastructure — from zero-day vulnerabilities to supply chain attacks.</p>
+      <p>I bring hands-on experience in technical support through the Penn State Help Desk, where I develop real-world troubleshooting and communication skills daily. I'm driven by a desire to protect critical systems and contribute to national security, reflected in my involvement with PSU's National Security Club.</p>
+      <p>Outside of academics and work, I enjoy exploring emerging technologies and staying sharp with the ever-evolving cybersecurity landscape.</p>
+      <div class="about-contact">
+        <a href="mailto:lcm5666@psu.edu" class="contact-chip">✉ lcm5666@psu.edu</a>
+        <a href="tel:8147952969" class="contact-chip">📞 (814) 795-2969</a>
+        <a href="https://www.linkedin.com/in/landen-mead" target="_blank" class="contact-chip">🔗 LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SKILLS -->
+<section id="skills" class="reveal">
+  <p class="section-label">Skills</p>
+  <h2 class="section-title">Technical Proficiencies</h2>
+  <div class="skills-grid" id="skills-grid">
+    <div class="skill-item">
+      <div class="skill-header"><span class="skill-name">HTML / CSS</span><span class="skill-pct">90%</span></div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="90"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span class="skill-name">Java</span><span class="skill-pct">80%</span></div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="80"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span class="skill-name">Python</span><span class="skill-pct">75%</span></div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="75"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span class="skill-name">Microsoft SQL</span><span class="skill-pct">70%</span></div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="70"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span class="skill-name">Swift</span><span class="skill-pct">60%</span></div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="60"></div></div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-header"><span class="skill-name">Customer Support</span><span class="skill-pct">95%</span></div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="95"></div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="reveal">
+  <p class="section-label">Experience</p>
+  <h2 class="section-title">Where I've Worked</h2>
+  <div class="timeline">
+    <div class="timeline-item" data-org="Penn State Help Desk">
+      <div class="timeline-dot"></div>
+      <div class="timeline-role">User Support Specialist</div>
+      <div class="timeline-org">Penn State Help Desk – University Park</div>
+      <div class="timeline-date">March 2026 – Present</div>
+      <div class="timeline-desc">Provided technical support to end users across a broad range of issues, including account management, system performance, printing, and general troubleshooting, ensuring timely and effective resolution.</div>
+    </div>
+    <div class="timeline-item" data-org="PSU National Security Club">
+      <div class="timeline-dot"></div>
+      <div class="timeline-role">Member</div>
+      <div class="timeline-org">PSU National Security Club</div>
+      <div class="timeline-date">September 2024 – Present</div>
+      <div class="timeline-desc">Active member engaging in discussions about cybersecurity policy, threat intelligence, and national security strategy. Collaborates with peers on current events and industry developments.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- PROJECTS -->
+<section id="projects" class="reveal">
+  <p class="section-label">Projects</p>
+  <h2 class="section-title">Selected Work</h2>
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-icon">🔐</div>
+      <div class="project-title">U.S. Treasury Breach Analysis</div>
+      <div class="project-desc">Investigated the December 2024 Treasury cyberattack involving BeyondTrust zero-day vulnerabilities exploited by Silk Typhoon (CVE-2024-12356 & CVE-2024-12686). Applied structured analytic techniques including Driver Analysis.</div>
+      <div class="project-tags">
+        <span class="tag">Cybersecurity</span>
+        <span class="tag">SIGINT/COMINT</span>
+        <span class="tag">Threat Analysis</span>
+        <span class="tag">Zero Trust</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">🌐</div>
+      <div class="project-title">Personal Portfolio Website</div>
+      <div class="project-desc">Designed and built a responsive single-page portfolio using HTML, CSS, and JavaScript. Features dark/light mode, animated skill bars, contact form validation, and PDF export functionality.</div>
+      <div class="project-tags">
+        <span class="tag">HTML</span>
+        <span class="tag">CSS</span>
+        <span class="tag">JavaScript</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">📊</div>
+      <div class="project-title">Data Analytics Coursework</div>
+      <div class="project-desc">Applied data analytics methodologies to real-world IST problems including SQL queries, dataset exploration, and visualization using Python libraries as part of the IST curriculum at Penn State.</div>
+      <div class="project-tags">
+        <span class="tag">Python</span>
+        <span class="tag">SQL</span>
+        <span class="tag">Data Analysis</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- EDUCATION -->
+<section id="education" class="reveal">
+  <p class="section-label">Education</p>
+  <h2 class="section-title">Academic Background</h2>
+  <div class="edu-card">
+    <div class="edu-badge">🎓</div>
+    <div>
+      <div class="edu-degree">B.S. Information Sciences and Technology</div>
+      <div class="edu-school">The Pennsylvania State University</div>
+      <div class="edu-meta">University Park, PA · Expected Graduation: May 2028 · Focus: Cybersecurity & Data Analytics</div>
+      <div class="edu-project-title">Featured Class Project: Cybersecurity Incident Analysis</div>
+      <ul class="edu-bullets">
+        <li>Analyzed the December 2024 Treasury cyberattack involving BeyondTrust zero-day vulnerabilities exploited by Silk Typhoon</li>
+        <li>Assessed infiltration methods, attack timeline, and impacts across critical IT and telecommunications infrastructure</li>
+        <li>Applied SIGINT/COMINT/ELINT and Driver Analysis techniques to evaluate threat motives during presidential transition</li>
+        <li>Developed recommendations for Zero Trust implementation, third-party risk oversight, and incident response coordination</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- CONTACT -->
+<section id="contact" class="reveal">
+  <p class="section-label">Contact</p>
+  <h2 class="section-title">Get In Touch</h2>
+  <div class="contact-form" id="contact-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name" placeholder="Your name"/>
+        <span class="field-error" id="err-name">Please enter your name.</span>
+      </div>
+      <div class="form-group">
+        <label for="f-email">Email</label>
+        <input type="email" id="f-email" placeholder="you@email.com"/>
+        <span class="field-error" id="err-email">Please enter a valid email.</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="f-msg">Message</label>
+      <textarea id="f-msg" placeholder="Your message (at least 10 characters)..."></textarea>
+      <span class="field-error" id="err-msg">Message must be at least 10 characters.</span>
+    </div>
+    <button class="btn btn-primary" id="send-btn" style="align-self:flex-start">Send Message</button>
+    <div class="form-success" id="form-success">✅ Message sent successfully! I'll be in touch soon.</div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div>Landen Mead · lcm5666@psu.edu · (814) 795-2969</div>
+  <div class="footer-note">Built with HTML, CSS & JavaScript · Generative AI used for content drafting (ChatGPT, Claude) — cited per APA guidelines.</div>
+</footer>
+
+<script>
+  /* ── THEME TOGGLE ── */
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+  let dark = false;
+  themeBtn.addEventListener('click', () => {
+    dark = !dark;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+    themeIcon.textContent = dark ? '☀️' : '🌙';
+    themeBtn.childNodes[1].textContent = dark ? ' Light' : ' Dark';
+  });
+
+  /* ── SCROLL REVEAL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+
+  /* ── SKILL BARS ── */
+  const skillObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+        skillObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('#skills').forEach(s => skillObs.observe(s));
+
+  /* ── TOAST HELPER ── */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  /* ── EXPERIENCE TOAST ── */
+  document.querySelectorAll('.timeline-item').forEach(item => {
+    item.addEventListener('click', () => {
+      showToast(`Learn more about my role at ${item.dataset.org}`);
+    });
+  });
+
+  /* ── CONTACT FORM VALIDATION ── */
+  document.getElementById('send-btn').addEventListener('click', () => {
+    const name = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const msg = document.getElementById('f-msg').value.trim();
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let valid = true;
+
+    const errName = document.getElementById('err-name');
+    const errEmail = document.getElementById('err-email');
+    const errMsg = document.getElementById('err-msg');
+
+    errName.classList.toggle('visible', !name);
+    errEmail.classList.toggle('visible', !emailRe.test(email));
+    errMsg.classList.toggle('visible', msg.length < 10);
+
+    if (!name || !emailRe.test(email) || msg.length < 10) return;
+
+    document.getElementById('form-success').classList.add('visible');
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-email').value = '';
+    document.getElementById('f-msg').value = '';
+    [errName, errEmail, errMsg].forEach(e => e.classList.remove('visible'));
+  });
+
+  /* ── PDF DOWNLOAD ── */
+  document.getElementById('download-btn').addEventListener('click', () => {
+    showToast('Generating PDF…');
+    const opt = {
+      margin: 0.5,
+      filename: 'Landen_Mead_Resume.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(document.body).save();
+  });
+</script>
+</body>
+</html>
